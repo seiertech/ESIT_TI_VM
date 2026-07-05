@@ -2,6 +2,8 @@
 
 > GitHub-to-Jira Threat & Vulnerability Feeds — aggregates, normalizes, and publishes import-ready artifacts from free, authoritative intelligence sources.
 
+> 📄 **Technical Design Document:** The full design (v0.1) is in [`docs/DESIGN.md`](docs/DESIGN.md) — architecture, data sources, normalization rules, scheduling, Jira integration, risks, and decision register.
+
 ## Overview
 
 ESIT is a **stateless**, **CI-driven** platform that:
