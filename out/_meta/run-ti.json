@@ -1,0 +1,18 @@
+{
+  "run_id": "ti-initial-placeholder",
+  "pipeline": "ti",
+  "started_at": "2026-07-03T00:00:00.000Z",
+  "completed_at": "2026-07-03T00:00:00.000Z",
+  "duration_ms": 0,
+  "sources": [],
+  "totals": {
+    "new": 0,
+    "enriched": 0,
+    "unchanged": 0,
+    "expired": 0,
+    "reactivated": 0,
+    "total": 0
+  },
+  "health": "healthy",
+  "summary_line": "TI pipeline: initial placeholder — no runs yet"
+}

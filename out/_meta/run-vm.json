@@ -1,0 +1,18 @@
+{
+  "run_id": "vm-initial-placeholder",
+  "pipeline": "vm",
+  "started_at": "2026-07-03T00:00:00.000Z",
+  "completed_at": "2026-07-03T00:00:00.000Z",
+  "duration_ms": 0,
+  "sources": [],
+  "totals": {
+    "new": 0,
+    "enriched": 0,
+    "unchanged": 0,
+    "expired": 0,
+    "reactivated": 0,
+    "total": 0
+  },
+  "health": "healthy",
+  "summary_line": "VM pipeline: initial placeholder — no runs yet"
+}

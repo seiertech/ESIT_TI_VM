@@ -1,0 +1,255 @@
+# ESIT Source Configuration
+# Each source defines: url, format, cadence, auth, licence, layer, precedence, pipeline
+# Precedence: lower number = higher priority for field conflicts
+
+---
+vm_sources:
+  mitre_cvelistv5:
+    name: "MITRE cvelistV5"
+    url: "https://github.com/CVEProject/cvelistV5.git"
+    format: "cve-json-5"
+    method: "git-clone"
+    cadence: "4h"
+    auth: "none"
+    licence: "Public"
+    layer: "identity"
+    precedence: 1
+    enabled: true
+    description: "Primary CVE identity records (CNA containers)"
+
+  cisa_vulnrichment:
+    name: "CISA Vulnrichment"
+    url: "https://github.com/cisagov/vulnrichment.git"
+    format: "cve-json-5-adp"
+    method: "git-clone"
+    cadence: "4h"
+    auth: "none"
+    licence: "Public"
+    layer: "enrichment"
+    precedence: 2
+    enabled: true
+    description: "CISA ADP enrichment (CVSS, CWE, CPE, SSVC)"
+
+  nvd:
+    name: "NVD"
+    url: "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    format: "nvd-json-2.0"
+    method: "http-api"
+    cadence: "4h"
+    auth: "optional-key"
+    auth_env: "NVD_API_KEY"
+    licence: "Public"
+    layer: "enrichment"
+    precedence: 4
+    enabled: true
+    rate_limit:
+      with_key: "50/30s"
+      without_key: "5/30s"
+    description: "National Vulnerability Database (enrichment, CVSS, CPE)"
+
+  redhat_security:
+    name: "Red Hat Security Data"
+    url: "https://access.redhat.com/hydra/rest/securitydata/cve.json"
+    format: "redhat-json"
+    method: "http-api"
+    cadence: "4h"
+    auth: "none"
+    licence: "Open"
+    layer: "enrichment"
+    precedence: 5
+    enabled: true
+    description: "Red Hat severity, fix status, and affected packages"
+
+  cisa_kev:
+    name: "CISA KEV"
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    format: "cisa-kev-json"
+    method: "http-fetch"
+    cadence: "4h"
+    auth: "none"
+    licence: "Public"
+    layer: "signal"
+    precedence: 1
+    enabled: true
+    description: "CISA Known Exploited Vulnerabilities catalogue"
+
+  vulncheck_kev:
+    name: "VulnCheck KEV"
+    url: "https://api.vulncheck.com/v3/index/vulncheck-kev"
+    format: "vulncheck-json"
+    method: "http-api"
+    cadence: "4h"
+    auth: "required-key"
+    auth_env: "VULNCHECK_API_TOKEN"
+    licence: "Community terms"
+    layer: "signal"
+    precedence: 2
+    enabled: true
+    description: "VulnCheck extended KEV (broader exploitation evidence)"
+
+  epss:
+    name: "EPSS (FIRST)"
+    url: "https://epss.cyentia.com/epss_scores-current.csv.gz"
+    format: "epss-csv"
+    method: "http-fetch"
+    cadence: "daily"
+    auth: "none"
+    licence: "Open"
+    layer: "signal"
+    precedence: 1
+    enabled: true
+    description: "Exploit Prediction Scoring System probabilities"
+
+  osv:
+    name: "OSV.dev"
+    url: "https://api.osv.dev/v1/vulns"
+    format: "osv-json"
+    method: "http-api"
+    cadence: "4h"
+    auth: "none"
+    licence: "Open"
+    layer: "identity"
+    precedence: 3
+    enabled: true
+    description: "Open-source vulnerability database (ecosystem-specific)"
+
+  ghsa:
+    name: "GitHub Advisory (GHSA)"
+    url: "https://api.github.com/graphql"
+    format: "ghsa-graphql"
+    method: "graphql"
+    cadence: "4h"
+    auth: "optional-key"
+    auth_env: "GITHUB_TOKEN"
+    licence: "CC-BY 4.0"
+    layer: "identity"
+    precedence: 3
+    enabled: true
+    attribution_required: true
+    description: "GitHub Security Advisories (OSS ecosystem coverage)"
+
+ti_sources:
+  abusech_threatfox:
+    name: "abuse.ch ThreatFox"
+    url: "https://threatfox-api.abuse.ch/api/v1/"
+    format: "threatfox-json"
+    method: "http-api"
+    cadence: "8h"
+    auth: "optional-key"
+    auth_env: "ABUSECH_AUTH_KEY"
+    licence: "Feed terms"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["ip:port", "domain", "url", "hash"]
+    description: "IOCs linked to malware families and campaigns"
+
+  abusech_urlhaus:
+    name: "abuse.ch URLhaus"
+    url: "https://urlhaus-api.abuse.ch/v1/"
+    format: "urlhaus-json"
+    method: "http-api"
+    cadence: "8h"
+    auth: "optional-key"
+    auth_env: "ABUSECH_AUTH_KEY"
+    licence: "Feed terms"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["url"]
+    description: "Malicious URLs used for malware distribution"
+
+  abusech_malwarebazaar:
+    name: "abuse.ch MalwareBazaar"
+    url: "https://mb-api.abuse.ch/api/v1/"
+    format: "malwarebazaar-json"
+    method: "http-api"
+    cadence: "8h"
+    auth: "optional-key"
+    auth_env: "ABUSECH_AUTH_KEY"
+    licence: "Feed terms"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["hash"]
+    description: "Malware sample hashes with family attribution"
+
+  abusech_feodo:
+    name: "abuse.ch Feodo Tracker"
+    url: "https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json"
+    format: "feodo-json"
+    method: "http-fetch"
+    cadence: "8h"
+    auth: "none"
+    licence: "Feed terms"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["ip"]
+    description: "Botnet C2 IP addresses (Dridex, Emotet, TrickBot, QakBot)"
+
+  openphish:
+    name: "OpenPhish (community)"
+    url: "https://openphish.com/feed.txt"
+    format: "plaintext-urls"
+    method: "http-fetch"
+    cadence: "8h"
+    auth: "none"
+    licence: "Community"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["url"]
+    description: "Active phishing URLs"
+
+  spamhaus_drop:
+    name: "Spamhaus DROP/EDROP"
+    url: "https://www.spamhaus.org/drop/drop.txt"
+    format: "spamhaus-list"
+    method: "http-fetch"
+    cadence: "daily"
+    auth: "none"
+    licence: "Non-commercial"
+    layer: "ioc"
+    enabled: false  # Requires TDA approval for commercial use (see Design §13)
+    ioc_types: ["cidr"]
+    legal_note: "Non-commercial licence — TDA decision required for inclusion"
+    description: "Hijacked/leased netblocks (Don't Route Or Peer)"
+
+  greynoise:
+    name: "GreyNoise (community)"
+    url: "https://api.greynoise.io/v3/community/"
+    format: "greynoise-json"
+    method: "http-api"
+    cadence: "8h"
+    auth: "required-key"
+    auth_env: "GREYNOISE_API_KEY"
+    licence: "Community terms"
+    layer: "enrichment"
+    enabled: true
+    description: "Internet scan/attack classification for IPs"
+
+  alienvault_otx:
+    name: "AlienVault OTX"
+    url: "https://otx.alienvault.com/api/v1/indicators/export"
+    format: "otx-json"
+    method: "http-api"
+    cadence: "8h"
+    auth: "required-key"
+    auth_env: "OTX_API_KEY"
+    licence: "Community terms"
+    layer: "ioc"
+    enabled: true
+    ioc_types: ["ip", "domain", "url", "hash", "email"]
+    description: "Community-sourced threat indicators with context"
+
+  mitre_attack:
+    name: "MITRE ATT&CK"
+    url: "https://github.com/mitre/cti.git"
+    format: "stix-json"
+    method: "git-clone"
+    cadence: "daily"
+    auth: "none"
+    licence: "Open (attribution)"
+    layer: "ttp-context"
+    enabled: true
+    attribution_required: true
+    description: "Adversary tactics, techniques, and procedures (TTP mapping)"
+
+# Merge precedence (VM): Vulnrichment > CNA (MITRE) > NVD > Red Hat
+# Merge precedence (TI): dedup on type:value; confidence = source-weighted average

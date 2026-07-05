@@ -1,0 +1,60 @@
+name: VM Pipeline
+
+# Vulnerability Management pipeline — every 4 hours
+# Fetches, normalizes, merges, and emits CVE-centric data
+
+on:
+  schedule:
+    - cron: "0 3,7,11,15,19,23 * * *"  # Every 4 hours UTC
+  workflow_dispatch: {}  # Manual trigger (ad-hoc)
+
+permissions:
+  contents: write
+
+env:
+  NODE_ENV: production
+
+jobs:
+  vm-pipeline:
+    name: Run VM Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run VM pipeline
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          VULNCHECK_API_TOKEN: ${{ secrets.VULNCHECK_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run vm
+
+      - name: Commit and push output
+        run: |
+          git config user.name "ESIT Bot"
+          git config user.email "esit-bot@users.noreply.github.com"
+          git add out/ data/snapshot-vm.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(vm): pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          Run ID: $(cat out/_meta/run-vm.json | jq -r '.run_id' 2>/dev/null || echo 'unknown')
+          Sources OK: $(cat out/_meta/run-vm.json | jq -r '.health' 2>/dev/null || echo 'unknown')
+          New: $(cat out/_meta/run-vm.json | jq -r '.totals.new' 2>/dev/null || echo '0')
+          Enriched: $(cat out/_meta/run-vm.json | jq -r '.totals.enriched' 2>/dev/null || echo '0')"
+            git push
+          fi
